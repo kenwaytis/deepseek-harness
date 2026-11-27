@@ -65,6 +65,13 @@ describe('historical package references', () => {
       .toEqual([{ file: historicalPath, line: 2, ref: removedReference }])
   })
 
+  it('checks a moving branch link but not a link pinned to an older release', () => {
+    const file = 'docs/upgrade-guide/v0.2.1-alpha.1/moved-tool/guide.md'
+    const base = 'https://github.com/deepseek-ai/deepseek-harness/blob'
+    const source = `[released](${base}/dsh-v0.2.1-alpha.2/${removedReference}) [current](${base}/master/${removedReference})`
+    expect(scan(file, source)).toEqual([{ file, line: 1, ref: removedReference }])
+  })
+
   it('retains existing-path and hypothetical-package handling outside historical content', () => {
     const file = 'docs/current.md'
     expect(scan(file, [currentReference, 'packages/hypothetical/unpublished/src/types.ts', removedReference].join('\n')))

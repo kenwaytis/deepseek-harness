@@ -89,6 +89,6 @@ pnpm run package:desktop:linux:x64:appimage
 
 ## 运行时布局与验证
 
-Electron 主进程与 Preload 代码仍在 `resources/app.asar`。普通 Node 无法读取 ASAR，因此 Linux 将完整只读 Host 依赖解包至 `resources/app.asar.unpacked/dsh`；原生插件、ripgrep、Office 引擎和 WASM 都有真实文件路径。`resources/runtime/primary-runtime/dependencies` 包含独立 Node、Python 和 pnpm，`runtime/office-skills` 则包含 skill（技能）。所有应用路径都从当前资源目录解析，不依赖源码仓库或固定挂载路径。Linux Host 和包操作使用内置 Node，避开 Electron 的 GLib/Sharp 冲突；macOS 和 Windows 继续使用 Electron Node 模式。
+Electron 主进程与 Preload 代码仍在 `resources/app.asar`。普通 Node 无法读取 ASAR，因此 Linux 将完整只读 Host 依赖解包至 `resources/app.asar.unpacked/dsh`；原生插件、ripgrep、Office 引擎和 WASM 都有真实文件路径。`resources/runtime/primary-runtime/dependencies` 包含独立 Node、Python 和 pnpm。随附的技能包提供 Office 技能。所有应用路径都从当前资源目录解析，不依赖源码仓库或固定挂载路径。Linux Host 和包操作使用内置 Node，避开 Electron 的 GLib/Sharp 冲突；macOS 和 Windows 继续使用 Electron Node 模式。
 
 自定义 `AppRun` 直接执行 Electron，不使用 builder 自动关闭沙箱的回退行为。运行时清单校验文件哈希、成员和可执行权限，归档校验也检查解包副本。Smoke 覆盖离线插件安装/卸载、Sharp、node-pty、搜索、内置 Python、真实 Office 转换与 Host 关闭。完整验收还需要移动最终 AppImage 到仓库外启动，检查真实 GUI、模型、工具和上传路径，使用同一数据重启，并观察子进程和端口清理。打包成功本身不能证明这些交互结果。

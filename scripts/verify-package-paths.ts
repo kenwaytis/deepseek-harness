@@ -55,7 +55,9 @@ function realPackageNames(repoRoot: string): Set<string> {
  * those are patterns, not real paths. A trailing `.`/`/` (e.g. a sentence-ending
  * period) is trimmed before the existence check.
  */
-const PKG_REF = /\bpackages\/[A-Za-z0-9._/-]+/g
+const RELEASE_TREE_URL = /https:\/\/github\.com\/deepseek-ai\/deepseek-harness\/blob\/dsh-v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?\//
+const PACKAGE_PATH = /packages\/[A-Za-z0-9._/-]+/
+const PKG_REF = new RegExp(`${RELEASE_TREE_URL.source}${PACKAGE_PATH.source}|\\b${PACKAGE_PATH.source}`, 'g')
 
 function isDriftedPackageReference(repoRoot: string, packageNames: ReadonlySet<string>, ref: string): boolean {
   if (existsSync(resolve(repoRoot, ref))) return false
@@ -77,7 +79,7 @@ function isDriftedPackageReference(repoRoot: string, packageNames: ReadonlySet<s
 }
 
 /**
- * Find moved-package references outside checked historical schema content.
+ * Find moved-package references outside historical schema regions and GitHub links pinned to a DSH release tag.
  * @param repoRoot - absolute repository root used to resolve references.
  * @param absPath - absolute source file to inspect.
  * @param packageNames - current package leaf directory names.
@@ -90,7 +92,7 @@ export function findPackagePathViolations(repoRoot: string, absPath: string, pac
     PKG_REF,
     // Remove trailing separators or sentence punctuation matched greedily.
     ref => ref.replace(/[./]+$/, ''),
-    ref => isDriftedPackageReference(repoRoot, packageNames, ref),
+    ref => !ref.startsWith('https://') && isDriftedPackageReference(repoRoot, packageNames, ref),
     historicalSchemaRegion,
   )
 }

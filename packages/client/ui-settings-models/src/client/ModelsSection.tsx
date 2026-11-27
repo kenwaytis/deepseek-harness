@@ -428,8 +428,10 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
 
   return (
     <div className={styles['section']}>
-      <h2 className={styles['title']}>{t('title')}</h2>
-      <p className={styles['intro']}>{t('intro')}</p>
+      <div className={styles['sectionHeader']}>
+        <h2 className={styles['title']}>{t('title')}</h2>
+        <p className={styles['intro']}>{t('intro')}</p>
+      </div>
       {chatGpt === undefined || useChatGpt === undefined ? null : state.rows.map((row) => {
         const namespace = state.namespaces.get(row.entry.settingsNs)
         if (row.entry.provider !== 'openai' || namespace === undefined

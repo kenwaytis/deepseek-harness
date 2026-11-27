@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
 import { credentialKey } from '@deepseek-ai/dsh-credentials'
 import type { CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import { LlmError } from '@deepseek-ai/dsh-llm'
+import { INVALID_CREDENTIAL_CODE, LlmError } from '@deepseek-ai/dsh-llm'
 
 const DEVICE_KEY = credentialKey('llm-pi-ai-device', 'openai')
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -17,7 +17,7 @@ function deviceId(record: CredentialRecord): string {
   }
   throw new LlmError(
     'The stored ChatGPT host ID is invalid. Repair llm-pi-ai-device/openai in the credentials document before signing in.',
-    'INVALID_DEVICE_ID',
+    INVALID_CREDENTIAL_CODE,
   )
 }
 

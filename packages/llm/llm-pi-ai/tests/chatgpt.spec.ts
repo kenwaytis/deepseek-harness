@@ -96,10 +96,10 @@ describe('ChatGPT subscription', () => {
     const ctx = await harness()
     const key = credentialKey('llm-pi-ai-device', 'openai')
     await ctx.credentials.modifyRecord(key, () => Promise.resolve({ kind: 'grant', payload: { deviceId: 'broken' } }))
-    await expect(openAiDeviceId(ctx)).rejects.toMatchObject({ code: 'INVALID_DEVICE_ID' })
+    await expect(openAiDeviceId(ctx)).rejects.toMatchObject({ code: 'INVALID_CREDENTIAL' })
     expect(await ctx.credentials.readRecord(key)).toEqual({ kind: 'grant', payload: { deviceId: 'broken' } })
     await ctx.credentials.modifyRecord(key, () => Promise.resolve({ kind: 'api-key', key: 'not-a-host-identity' }))
-    await expect(openAiDeviceId(ctx)).rejects.toMatchObject({ code: 'INVALID_DEVICE_ID' })
+    await expect(openAiDeviceId(ctx)).rejects.toMatchObject({ code: 'INVALID_CREDENTIAL' })
     await expect(openAiDeviceId(new Context())).rejects.toMatchObject({ code: 'NO_CREDENTIAL_STORE' })
   })
 
