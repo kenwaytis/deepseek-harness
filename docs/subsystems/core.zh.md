@@ -559,6 +559,7 @@ Concrete agent factory and driver service.
  * @param options - concrete loop options.
  * @param meta - optional fresh-session workspace metadata.
  * @returns the published running agent.
+ * @throws If cwd is supplied but is not a local absolute path.
  */
 async create(id: SessionId, options: AgentOptions = {}, meta: Pick<SessionHeader, 'cwd'> = {}): Promise<Agent>
 
@@ -567,6 +568,7 @@ async create(id: SessionId, options: AgentOptions = {}, meta: Pick<SessionHeader
  * @param ownerCtx - caller context that structurally owns the lifecycle.
  * @param options - identities, optional live parent, session seed/metadata, loop options, setup, and cancellation.
  * @returns the published handle.
+ * @throws If cwd is supplied but is not a local absolute path.
  */
 async createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle>
 
@@ -575,6 +577,7 @@ async createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<Agent
  * @param ownerCtx - caller context that owns load, setup, and the live lifecycle.
  * @param options - persisted identity, optional live parent, loop options, setup, and cancellation.
  * @returns the published handle.
+ * @throws If the stored cwd is an execution address rather than a local path. No turn repairs are appended.
  */
 async resume(ownerCtx: Context, options: ResumeAgentOptions): Promise<AgentHandle>
 ```
@@ -717,25 +720,6 @@ turnBoundaryOf(session: Session): TurnBoundaryProjection
  * @throws when this service instance has been disposed.
  */
 currentInitiator(): Agent | undefined
-
-/**
- * Bind capability consumers to an Agent's execution environment without moving its loop or model adapter.
- * The caller registers the returned disposer as an effect and preserves the Session's original execution computer.
- * @param agent - Agent receiving the execution services.
- * @param execution - context containing the execution providers; must be ready before registration.
- * @returns disposer removing only this registration.
- * @throws when the Agent already has an execution environment.
- */
-registerExecutionContext(agent: Agent, execution: Context): () => void
-
-/**
- * Select execution services independently of the Agent's local orchestration services.
- * @param agent - Agent whose directory identifies its execution computer.
- * @param localContext - caller's injected services for local Sessions; omitted uses the Agent context.
- * @returns the registered context, or localContext for an ordinary local directory.
- * @throws when a computer-qualified directory has no registered provider; never falls back to local execution.
- */
-executionContext(agent: Agent, localContext: Context = agent.ctx): Context
 
 /**
  * Read the initiating Agent and fail when no initiator boundary is active.

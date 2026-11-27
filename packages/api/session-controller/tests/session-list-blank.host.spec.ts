@@ -141,6 +141,30 @@ async function resumeAndObserve(ctx: Context, remote: TestSessionRemote, id: Ses
   return { added, listed: listed.value.items.find(item => item.sessionId === id) }
 }
 
+describe('legacy SSH Session history', () => {
+  it('keeps the log readable and refuses local activation without writing turn repairs', async () => {
+    const { ctx, remote } = await resumeHarness()
+    const id = 'session-legacy-ssh' as SessionId
+    const cwd = 'dsh-ssh://52a77391-e6bc-48e1-b83e-fdced3a30f02/%2Fwork'
+    const interruptedTurn = { type: 'turn/start', seq: SessionSeq(0), time: 1, data: { turn: 1 } } as const
+    await storeSession(ctx, id, cwd, [interruptedTurn])
+
+    await expect(remote.create({ cwd })).resolves.toMatchObject({ ok: false, error: { code: 'gateway/bad-request' } })
+    await expect(ctx.agents.resume({ resumeSessionId: id })).rejects.toThrow(/Continue remote Sessions/)
+    await expect(ctx.agents.create({ sessionId: id, meta: { cwd } })).rejects.toThrow(/local absolute path/)
+    await expect(ctx.agentLoop.create(id, {}, { cwd })).rejects.toThrow(/local absolute path/)
+    expect(ctx.agents.get(id)).toBeUndefined()
+    expect(ctx.sessions.get(id)).toBeUndefined()
+    const handle = await ctx.sessionPersistence.open(id, 'write')
+    try {
+      expect(handle.header.cwd).toBe(cwd)
+      expect((await handle.read(0)).events).toEqual([interruptedTurn])
+    } finally {
+      await handle.close()
+    }
+  })
+})
+
 describe('resumed Session summaries', () => {
   it('publish a turnless resumed Session as blank', async () => {
     const { ctx, remote, cwd } = await resumeHarness()

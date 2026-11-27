@@ -795,6 +795,22 @@ describe('header-validated membership projection', () => {
     expect(again.registry.get(workspace.id)!.sessionIds).toEqual(['first', 'second'])
   })
 
+  it('keeps recorded SSH membership without treating the directory as local', async () => {
+    const cwd = 'dsh-ssh://52a77391-e6bc-48e1-b83e-fdced3a30f02/%2Fwork'
+    const id = WorkspaceId('stored-ssh-workspace')
+    const pool = storedPool([[id, record(cwd, ['kept'])]], { initialized: true, workspaceIds: [id] })
+    const sessions = [header('kept', cwd), header('unowned', cwd)]
+    const { registry } = await harness({ pool, sessions })
+    const workspace = registry.get(id)!
+
+    expect(workspace.sessionIds).toEqual(['kept'])
+    expect(await workspace.status()).toBe('missing-dir')
+    await expect(workspace.attachSession(SessionId('unowned'))).rejects.toThrow(/does not resolve/)
+    await expect(registry.create(cwd)).rejects.toThrow(/not fully qualified/)
+    expect(storedRecord(pool, id).sessionIds).toEqual(['kept'])
+    expect((await harness({ sessions })).registry.list()).toEqual([])
+  })
+
   it('preserves an owned session when its symlink target disappears without bootstrapping missing paths', async () => {
     const target = await makeDir('removed-symlink-target')
     const alias = join(base, 'removed-symlink-alias')

@@ -8,6 +8,7 @@ import type { Volatile } from '@deepseek-ai/cosmokit'
 
 import { Context, FiberState, Service } from '@deepseek-ai/cordis'
 import { randomUUID } from 'node:crypto'
+import { isAbsolute } from 'node:path'
 import z from '@deepseek-ai/schemastery'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type {
@@ -48,6 +49,13 @@ const INACTIVE_STATES: ReadonlySet<FiberState> = new Set([
 function throwCollectedFailures(failures: readonly unknown[], message: string): void {
   if (failures.length === 1) throw failures[0]
   if (failures.length > 1) throw new AggregateError(failures, message)
+}
+
+/** Persisted remote addresses are readable, but must not activate local execution. */
+function assertLocalExecutionDirectory(cwd: string | undefined): void {
+  if (cwd !== undefined && !isAbsolute(cwd)) {
+    throw new TypeError('The Session working directory must be a local absolute path. Continue remote Sessions in a build that supports SSH remote work.')
+  }
 }
 
 /** Factory-level ownership: live agent teardowns plus config startup work. */
@@ -663,8 +671,10 @@ export class AgentLoop extends Service implements AgentFactory {
    * @param options - concrete loop options.
    * @param meta - optional fresh-session workspace metadata.
    * @returns the published running agent.
+   * @throws If cwd is supplied but is not a local absolute path.
    */
   async create(id: SessionId, options: AgentOptions = {}, meta: Pick<SessionHeader, 'cwd'> = {}): Promise<Agent> {
+    assertLocalExecutionDirectory(meta.cwd)
     using preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(id, { meta }))
     const stored = await this.createStoredSession(preparation.session)
     return (await this.initializeAgent(this.ctx, {
@@ -712,8 +722,10 @@ export class AgentLoop extends Service implements AgentFactory {
    * @param ownerCtx - caller context that structurally owns the lifecycle.
    * @param options - identities, optional live parent, session seed/metadata, loop options, setup, and cancellation.
    * @returns the published handle.
+   * @throws If cwd is supplied but is not a local absolute path.
    */
   async createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle> {
+    assertLocalExecutionDirectory(options.meta?.cwd)
     const preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(options.sessionId, {
       ...options.seed === undefined ? {} : { seed: options.seed },
       ...options.meta === undefined ? {} : { meta: options.meta },
@@ -748,6 +760,7 @@ export class AgentLoop extends Service implements AgentFactory {
    * @param ownerCtx - caller context that owns load, setup, and the live lifecycle.
    * @param options - persisted identity, optional live parent, loop options, setup, and cancellation.
    * @returns the published handle.
+   * @throws If the stored cwd is an execution address rather than a local path. No turn repairs are appended.
    */
   async resume(ownerCtx: Context, options: ResumeAgentOptions): Promise<AgentHandle> {
     const persistence = this.runtime.ctx.get('sessionPersistence')
@@ -790,6 +803,7 @@ export class AgentLoop extends Service implements AgentFactory {
             id,
             (abandoned) => { void abandoned.close() },
           )
+          assertLocalExecutionDirectory(handle.header.cwd)
           // Semantic crash repair is the agent layer's job: persistence hands
           // back the physically valid log; an interrupted final turn receives
           // synthetic closers (missing tool errors, step/end, turn/end) that

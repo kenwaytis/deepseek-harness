@@ -58,7 +58,7 @@ kind: "package-reference"
 
 ### 以编程方式创建或恢复 agent
 
-插件与宿主通过 `ctx.agents.create()` 创建 agent，通过 `ctx.agents.resume()` 恢复持久化会话；两者都返回 `AgentHandle`，其 `dispose()`（资源释放）负责精确拆除对应的 agent。循环会把每个创建的 agent 运行到完成——只有调用方需要自行拆除 agent 时才需要句柄。
+插件与宿主通过 `ctx.agents.create()` 创建 agent，通过 `ctx.agents.resume()` 恢复持久化会话；两者都返回 `AgentHandle`，其 `dispose()`（资源释放）负责精确拆除对应的 agent。循环会把每个创建的 agent 运行到完成——只有调用方需要自行拆除 agent 时才需要句柄。Session 的工作目录若有值，必须是本机绝对路径。旧版执行地址仍可从存储中读取，但无法激活；恢复被拒绝时会释放写句柄，不会追加轮次修复事件。
 
 ```text
 const handle = await ctx.agents.create({

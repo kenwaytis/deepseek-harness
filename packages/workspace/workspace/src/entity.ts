@@ -9,12 +9,11 @@
  */
 
 import { stat } from 'node:fs/promises'
-import { remoteDirectoryOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type { SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
 import type { KvTable } from '@deepseek-ai/dsh-storage-domain'
 import type { WorkspaceRecord } from './spec.ts'
 import type { Workspace, WorkspaceId } from './types.ts'
-import { realpathNormalize } from './paths.ts'
+import { fullyQualifiedWorkspacePath, realpathNormalize } from './paths.ts'
 
 /** An insertSessionBefore request named a session or anchor not on the account (storage failures stay plain errors). */
 export class WorkspaceMoveInvalidError extends Error {
@@ -131,7 +130,7 @@ export class WorkspaceEntity implements Workspace {
           { cause: error },
         )
       }
-      if (remoteDirectoryOf(cwd) === undefined && !(await stat(cwd)).isDirectory()) {
+      if (!(await stat(cwd)).isDirectory()) {
         throw new Error(
           `cannot attach session '${sessionId}' to workspace '${this.record.path}': `
           + `its cwd '${header.cwd}' is not a directory`,
@@ -180,6 +179,7 @@ export class WorkspaceEntity implements Workspace {
   }
 
   async status(): Promise<'ok' | 'missing-dir'> {
+    if (!fullyQualifiedWorkspacePath(this.record.path)) return 'missing-dir'
     try {
       return (await stat(this.record.path)).isDirectory() ? 'ok' : 'missing-dir'
     } catch {

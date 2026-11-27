@@ -79,11 +79,6 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'remoteAccess/follow': 'always-allowed', // every Peer reads its own access snapshot before any policy
 
   // ── owner-only ───────────────────────────────────────────────────────────────
-  'remoteWork/browse': 'owner-only',
-  'remoteWork/connectComputer': 'owner-only',
-  'remoteWork/disconnectComputer': 'owner-only',
-  'remoteWork/follow': 'owner-only',
-  'remoteWork/list': 'owner-only',
   // No reader role names these, so the conservative class is owner-only. A share's method policy
   // decides whether one installed plugin's method reaches its viewers; this table only decides what
   // the core share roles grant.

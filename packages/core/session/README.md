@@ -29,7 +29,7 @@ Mount `dsh-session` wherever a session must exist. It creates and holds event-so
 
 ### Create and inspect sessions
 
-A creation header's optional `cwd` is a native absolute path or a `dsh-*` execution URI, not necessarily a Host filesystem path. Consumers must resolve execution addresses through the owning provider before filesystem access; [remote work](../../ssh/remote-work/README.md) supplies computer-qualified directories.
+A creation header's optional `cwd` is a native absolute path or a legacy `dsh-*` execution URI. Readers preserve the URI as recorded; it is not a Host filesystem path.
 
 `ctx.sessions.create()` builds a live session bound to the calling fiber; `get(id)` and `list()` find sessions, and `fork()` creates an independent session from a stable prefix of a live one. It copies history, `cwd`, `isSeeded`, and the inherited event count without recording a source relationship. `parentSession` records a subagent’s direct creator; historical ordinary forks may retain their source there, so classification uses `origin`.
 

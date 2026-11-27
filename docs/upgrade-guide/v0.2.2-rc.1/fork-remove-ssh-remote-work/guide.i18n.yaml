@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/fork-remove-ssh-remote-work/guide.md
+/:
+  en: 87b993d61fb2b9a9
+  zh: 8b284571d0c34ccb
+/ssh-remote-work-leaves-the-linux-desktop-branch:
+  en: c765ae535ec0151e
+  zh: fb7f027768abce34
+/ssh-remote-work-leaves-the-linux-desktop-branch/change:
+  en: 2a7e5f8b60d3ac26
+  zh: 57a0d0dd00c3576e
+/ssh-remote-work-leaves-the-linux-desktop-branch/migration:
+  en: 118b8bb162028007
+  zh: 19deafbd31f8b917

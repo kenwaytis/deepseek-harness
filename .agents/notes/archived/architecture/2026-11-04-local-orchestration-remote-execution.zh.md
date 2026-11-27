@@ -1,6 +1,7 @@
 # Agent Note: 本机编排与可重连的远端执行
 
 Status: implemented
+Archived: 2026-11-27
 
 [English](2026-11-04-local-orchestration-remote-execution.md) | 中文
 

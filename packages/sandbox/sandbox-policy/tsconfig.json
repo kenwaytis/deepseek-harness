@@ -8,7 +8,6 @@
     "src"
   ],
   "references": [
-    { "path": "../../util/workspace-path" },
     {
       "path": "../../../vendor/cosmokit"
     },

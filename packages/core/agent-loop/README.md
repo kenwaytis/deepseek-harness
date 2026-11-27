@@ -58,7 +58,7 @@ A configured resume records the declared route as the Session selection before p
 
 ### Create or resume agents programmatically
 
-Plugins and hosts create agents through `ctx.agents.create()` and resume persisted sessions through `ctx.agents.resume()`; both return an `AgentHandle` whose `dispose()` owns exact teardown. The loop runs each created agent to completion — the handle is only needed when the caller must tear the agent down itself.
+Plugins and hosts create agents through `ctx.agents.create()` and resume persisted sessions through `ctx.agents.resume()`; both return an `AgentHandle` whose `dispose()` owns exact teardown. The loop runs each created agent to completion — the handle is only needed when the caller must tear the agent down itself. When present, the Session working directory must be a local absolute path. Legacy execution addresses remain readable in storage but cannot be activated; a refused resume releases its writer without appending turn repairs.
 
 ```text
 const handle = await ctx.agents.create({

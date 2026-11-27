@@ -2,6 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
+import { isAbsolute } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, AgentOptions, AgentSetup } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
@@ -12,17 +13,6 @@ import type { Session, SessionId } from '@deepseek-ai/dsh-session'
 import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
 import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-typert-registry'
-
-declare module '@deepseek-ai/cordis' {
-  interface Events {
-    /** Prepare a project directory in its execution environment before creating a Session.
-     * @param path - original project identity.
-     * @param next - create a local directory when no execution provider handles it.
-     * @mode waterfall
-     */
-    'session-controller/ensure-directory'(path: string, next: () => Promise<void>): Promise<void>
-  }
-}
 
 /** Cold Session identity absent from persistence. */
 export class ApiSessionNotFound extends Error {}
@@ -232,12 +222,16 @@ export class ApiSessionAgentController {
    * Session's directory and ownership before resolving the preset.
    * @param request - optional Session to reuse, directory, preset, and placement rule.
    * @returns the reused or created Session and the preset it ran when this request finished.
+   * @throws RemoteError `gateway/bad-request` if cwd is not a local absolute path.
    * @throws ApiSessionCwdConflict when the named Session belongs to another directory.
    * @throws ApiSessionSubagentOwnership when subagent routing owns the named Session.
    * @throws RemoteError `agent-preset/not-found` or `agent-preset/invalid` for the requested or default preset.
    * @throws ApiSessionPresetConflict when no roster is composed and the request names a preset for a reused Session.
    */
   async createSession(request: ApiSessionCreateRequest): Promise<ApiSessionCreated> {
+    if (!isAbsolute(request.cwd)) {
+      throw new RemoteError('gateway/bad-request', 'Choose a local absolute directory to create a Session.', {})
+    }
     const named = request.sessionId
     if (named === undefined) return this.created(await this.createMinted(request.cwd, await this.composeAgent(request.agentPreset)))
     return this.inOrder(named, async () => this.created(await this.claim(named, request)))
@@ -446,10 +440,7 @@ export class ApiSessionAgentController {
 
   private async createAgent(sessionId: SessionId, cwd: string, composition: ApiSessionComposition): Promise<Agent> {
     try {
-      await this.ctx.waterfall('session-controller/ensure-directory', cwd, async () => {
-        if (/^dsh-[a-z][a-z0-9+.-]*:/iu.test(cwd)) throw new Error('No execution provider handles this project directory')
-        await mkdir(cwd, { recursive: true })
-      })
+      await mkdir(cwd, { recursive: true })
     } catch (error: unknown) {
       throw new Error(`failed to ensure project directory "${cwd}": ${String(error)}`, { cause: error })
     }

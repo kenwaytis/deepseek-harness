@@ -1,6 +1,7 @@
 # Agent Note: Local orchestration and reconnectable remote execution
 
 Status: implemented
+Archived: 2026-11-27
 
 English | [中文](2026-11-04-local-orchestration-remote-execution.zh.md)
 

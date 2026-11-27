@@ -29,7 +29,7 @@ kind: "package-reference"
 
 ### 创建与检查会话
 
-创建头部的可选 `cwd` 为原生绝对路径或 `dsh-*` 执行 URI，不一定是 Host 文件系统路径。消费者必须在访问文件系统之前通过所属提供者解析执行地址；[远程工作](../../ssh/remote-work/README.zh.md)提供带电脑限定的目录。
+创建头部的可选 `cwd` 为原生绝对路径或旧版的 `dsh-*` 执行 URI。读取方原样保留 URI，不将其视为 Host 文件系统路径。
 
 `ctx.sessions.create()` 构建绑定到调用方 fiber 的实时会话；`get(id)` 与 `list()` 查找会话，`fork()` 从实时会话的精确前缀创建独立会话。它复制历史、`cwd`、`isSeeded` 和继承事件数，不记录来源关系。`parentSession` 记录子代理的直接创建者；历史普通 fork 可能仍在此字段保留来源，因此分类使用 `origin`。
 
