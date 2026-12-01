@@ -7,16 +7,18 @@ import { HarnessError } from '@deepseek-ai/dsh-error'
  * - `CUA_DRIVER_FAILED` — the native SDK rejected the tool call; the message carries the SDK's text.
  *   Inspect fresh desktop state before retrying.
  * - `CUA_DRIVER_INVALID_RESULT` — the native SDK returned a result that is not JSON; report it rather than retrying unchanged.
+ * - `CUA_DRIVER_APPROVAL_REQUIRED` — no approval was granted; the operation was not dispatched.
  */
 export const CUA_DRIVER_ERROR_CODES = [
   'CUA_DRIVER_FAILED',
   'CUA_DRIVER_INVALID_RESULT',
+  'CUA_DRIVER_APPROVAL_REQUIRED',
 ] as const
 
 /** One code from {@link CUA_DRIVER_ERROR_CODES}. */
 export type CuaDriverErrorCode = typeof CUA_DRIVER_ERROR_CODES[number]
 
-/** Cua Driver native SDK failure carrying a stable {@link CuaDriverErrorCode}; the SDK's error is its `cause`. */
+/** Native Computer Use failure carrying a stable {@link CuaDriverErrorCode} and the SDK cause when present. */
 export class CuaDriverError extends HarnessError {
   override readonly code: CuaDriverErrorCode
 

@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-cua-bundle",
-  "description": "Optional Computer Use for macOS and Windows",
+  "description": "Optional Computer Use for Linux, macOS, and Windows",
   "version": "0.2.3-alpha.2",
   "icon": "./icon.svg",
   "publishConfig": {
@@ -41,6 +41,7 @@
       "patch": "./cordis.patch.yml",
       "platforms": [
         "darwin",
+        "linux",
         "win32"
       ]
     }
@@ -59,6 +60,7 @@
   },
   "optionalDependencies": {
     "@deepseek-ai/dsh-cua-macos": "workspace:*",
-    "@deepseek-ai/dsh-cua-windows": "workspace:*"
+    "@deepseek-ai/dsh-cua-windows": "workspace:*",
+    "@deepseek-ai/dsh-experimental-computer-use-cua-driver-native": "workspace:*"
   }
 }

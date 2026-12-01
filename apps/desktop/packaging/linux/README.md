@@ -34,6 +34,8 @@ Run as your ordinary desktop user, not root. The application starts locally with
 
 On Arch Linux with GNOME/Wayland, retain the session's normal Wayland and input-method environment. For an XWayland diagnostic launch, follow the [GTK/input-method requirements](../../README.md#develop); replacing the source launcher there with this AppImage does not change those requirements. Closing the Linux window uses the ordinary task-aware quit; minimize it to keep tasks running.
 
+Open **Plugins → More → Computer use** to enable the bundled Cua Driver. Use the [Computer Use guide](../../../../packages/experimental/cua-bundle/README.md#use-this-package) for compositor permissions and per-call approval.
+
 <a id="system-requirements"></a>
 
 ## System requirements

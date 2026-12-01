@@ -11,5 +11,11 @@
       disabled: !!js process.platform !== 'win32'
       config:
         agentPreset: ptc
+    - id: cua-linux
+      name: '@deepseek-ai/dsh-experimental-computer-use-cua-driver-native'
+      disabled: !!js process.platform !== 'linux'
+      config:
+        requireApproval: true
     - id: ui-cua
       name: '@deepseek-ai/dsh-cua'
+      disabled: !!js process.platform !== 'darwin' && process.platform !== 'win32'

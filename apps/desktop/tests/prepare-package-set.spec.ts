@@ -100,25 +100,28 @@ describe('desktop package-set selection', () => {
 })
 
 const macProvider = '@deepseek-ai/dsh-cua-macos'
+const driverProvider = '@deepseek-ai/dsh-experimental-computer-use-cua-driver-native'
 const cuaBundle = '@deepseek-ai/dsh-cua-bundle'
 const targetManifests = () => new Map<string, PackedDesktopPackage>([
   ['@deepseek-ai/dsh', packed('@deepseek-ai/dsh', { dependencies: { [cuaBundle]: '1.0.0' } })],
   ['@deepseek-ai/dsh-desktop-host', packed('@deepseek-ai/dsh-desktop-host')],
   [cuaBundle, packed(cuaBundle, {
-    optionalDependencies: { [macProvider]: '1.0.0' }, dependencies: { '@deepseek-ai/dsh-cua': '1.0.0' },
+    optionalDependencies: { [macProvider]: '1.0.0', [driverProvider]: '1.0.0' }, dependencies: { '@deepseek-ai/dsh-cua': '1.0.0' },
   })],
   ['@deepseek-ai/dsh-cua', packed('@deepseek-ai/dsh-cua')],
   [macProvider, packed(macProvider, { os: ['darwin'] })],
+  [driverProvider, packed(driverProvider)],
 ])
 
 it.each([
   [{ platform: 'darwin', arch: 'arm64' }, true], [{ platform: 'darwin', arch: 'x64' }, true],
-  [{ platform: 'win32', arch: 'x64' }, false],
+  [{ platform: 'win32', arch: 'x64' }, false], [{ platform: 'linux', arch: 'x64' }, false],
 ] as const)('selects the CUA native tarball for target %j independently of the host', (target, included) => {
   const selected = selectDesktopPackageClosure(targetManifests(), target).map(entry => entry.manifest.name)
   expect(selected.includes(macProvider)).toBe(included)
   expect(selected).toContain('@deepseek-ai/dsh-cua')
   expect(selected).toContain(cuaBundle)
+  expect(selected).toContain(driverProvider)
 })
 
 it.each([

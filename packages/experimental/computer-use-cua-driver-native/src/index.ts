@@ -13,6 +13,7 @@ import type { CuaDriver as NativeDriver } from '@trycua/cua-driver'
 import type {} from '@deepseek-ai/dsh-computer-use'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-tools'
+import type {} from '@deepseek-ai/dsh-user-approval'
 import { CuaDriverError } from './error.ts'
 
 export { CuaDriverError, type CuaDriverErrorCode } from './error.ts'
@@ -23,8 +24,16 @@ export const name = 'experimental-computer-use-cua-driver-native'
 /** Services required before the native runtime can publish tools. */
 export const inject = ['computerUse', 'tools', 'systemPrompt']
 
-/** The native provider uses the installed SDK's same-process defaults. */
-export const Config = Schema.object({})
+/** Admission policy for the native provider's desktop operations. */
+export interface Config {
+  /** Require a one-time DSH approval before each driver call. */
+  requireApproval?: boolean
+}
+
+/** Select whether the provider asks DSH for approval before calling the SDK. */
+export const Config: Schema<Config> = Schema.object({
+  requireApproval: Schema.boolean().default(false),
+})
 
 const ToolCatalog = z.object({
   tools: z.array(z.object({
@@ -49,9 +58,10 @@ On macOS, cursor-overlay operations may return facility_unavailable even when sc
  * Startup failures roll back every registration. Unload removes tools, aborts
  * calls and image admission, awaits settlement and SDK shutdown, then releases computer use.
  * @param ctx - context providing the exclusive registration and tool services.
+ * @param config - approval policy for native desktop calls.
  * @returns after native import, runtime creation, and tool discovery complete.
  */
-export async function apply(ctx: Context): Promise<void> {
+export async function apply(ctx: Context, { requireApproval = false }: Config = {}): Promise<void> {
   const lifetime = new AbortController()
   const pending = new Set<Promise<unknown>>()
   let driver: NativeDriver | undefined
@@ -113,6 +123,24 @@ export async function apply(ctx: Context): Promise<void> {
         async call(args, execution) {
           const combined = AbortSignal.any([execution.signal, lifetime.signal])
           combined.throwIfAborted()
+          if (requireApproval) {
+            const approval = inner.get('approval')
+            if (approval === undefined || execution.agent === undefined) {
+              throw new CuaDriverError('No approval channel is available for Computer Use.', 'CUA_DRIVER_APPROVAL_REQUIRED')
+            }
+            const outcome = await approval.request({
+              agent: execution.agent,
+              toolName: execution.name,
+              callId: execution.callId,
+              reason: `Computer Use: ${tool.name}`,
+              displayReason: { en: 'Allow this Computer Use operation on the desktop?', zh: '允许此 Computer Use 操作访问桌面吗？' },
+              signal: combined,
+            })
+            combined.throwIfAborted()
+            if (outcome !== 'allowed-once') {
+              throw new CuaDriverError('Computer Use did not receive approval.', 'CUA_DRIVER_APPROVAL_REQUIRED')
+            }
+          }
           const result = await activeDriver.callTool(tool.name, JSON.stringify(args), { signal: combined }).catch((error: unknown) => {
             combined.throwIfAborted()
             throw new CuaDriverError(error instanceof Error ? error.message : String(error), 'CUA_DRIVER_FAILED', { cause: error })

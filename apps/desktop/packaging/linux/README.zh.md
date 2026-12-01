@@ -34,6 +34,8 @@ chmod +x DeepSeek-Harness.AppImage
 
 在 Arch Linux 的 GNOME/Wayland 中，保留会话正常的 Wayland 和输入法环境。XWayland 诊断启动请遵循 [GTK/输入法要求](../../README.zh.md#develop)；将其中的源码启动器替换为 AppImage 不会改变这些要求。关闭 Linux 窗口会走正常的任务感知退出流程；需要任务继续运行时请最小化窗口。
 
+从「插件 → 更多 → Computer Use」开启内置的 Cua Driver。合成器权限和逐次审批见 [Computer Use 指南](../../../../packages/experimental/cua-bundle/README.zh.md#use-this-package)。
+
 <a id="system-requirements"></a>
 
 ## 系统要求
