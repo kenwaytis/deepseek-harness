@@ -41,10 +41,6 @@ kind: "package-reference"
 
 Host 配置 `credentialOnboarding` 默认为 `true`。Electron preload 标记会抑制自动凭证引导和 Web 欢迎须知；模型设置页与显式 API Key 编辑仍然可用。[账号插件](../ui-settings-account/README.zh.md#desktop-onboarding)负责 Desktop 引导。其他原生壳可以通过 `credentialOnboarding: false` 仅禁用凭证步骤。该字段是 volatile 字段，经插件的[同步 Config](../modules/README.zh.md#synced-plugin-configuration) 送达浏览器：修改决定尚未挂载的凭证步骤是否自动打开，已挂载的步骤保留其决定，因此已打开的步骤不会被收回。浏览器未收到值时使用 `true`。该字段是配置，不是持久化的完成标记。
 
-### ChatGPT 订阅
-
-**ChatGPT 订阅**卡片通过系统浏览器登录，无需 API 密钥。授权后，配置流程获取该账号可见的 GPT 模型并启用 OpenAI 订阅配置。**完成配置**在模型列表或设置写入失败后复用登录重试；**重新连接**发起新的授权。**断开连接**移除已保存的授权，但不启用 API 密钥回退。在 OpenAI 编辑器中填写新的 API 密钥会显式切换到独立 API 计费。令牌保留在 Host，Client 只接收连接元数据、通知和临时授权问题。关闭设置会保留未完成的尝试；重新加载应用会取消它。[适配器 README](../../llm/llm-pi-ai/README.zh.md#chatgpt-subscription)负责协议、存储与账号限制。
-
 ### API 密钥
 
 API 密钥输入框通过 `autocomplete="new-password"` 请求浏览器不要自动填入已保存的登录密码。可编辑的草稿非空时，显示与会话密钥遮罩一致的眼睛按钮：**显示密钥**展示当前输入，**隐藏密钥**重新遮住输入。修改或清空输入后会重新遮住密钥。已保存密钥以 Host 生成的脱敏预览作为占位文字；实际输入值保持为空，完整密钥不进入 Client。提供方未提供预览时，仅显示使用已保存密钥的提示。本地提供方的[预览规则](../../credentials/credentials-local/README.zh.md)保留部分识别字符和 Unicode 码点数。已保存密钥隐藏显示按钮，并阻止复制和剪切。键入或粘贴会整项替换，Backspace 或 Delete 会暂存整项删除。已保存凭据从不读入输入框。原生密码框不提供剪切；可选中后按 Backspace 清空草稿，或显示明文后再剪切。

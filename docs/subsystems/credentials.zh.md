@@ -57,10 +57,6 @@ interface CredentialInfo {
 
 `credentials/reference-updated (ref)` 在提供方管理的来源发生已提交变更后发出——`set`、`unset` 或在存储中观察到的外部编辑。进程环境自身的变化不可观测，永不发出事件。消费方不需要该事件（它们按操作重新解析）；它服务于配置界面刷新「已配置」徽标。
 
-## 浏览器授权
-
-[配置控制器](../../packages/api/settings-controller/README.zh.md)传递已注册流程，不解释具体协议。`AuthorizationView` 暴露可用方法、尝试状态、凭据种类和可写性，绝不包含凭据载荷。`AuthorizationFrame` 传递通知、问题、问题撤回以及最终结果或安全错误码。`AuthorizationReply` 在同一调用方持有的 Remote 流上，以 branded 问题 ID 关联答案。取消会关闭该尝试；断开连接只移除其已注册的凭据记录。[类型声明](../../packages/api/settings-controller/src/types.ts)负责 wire 字段。
-
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
 <a id="cordis-surface"></a>
@@ -129,47 +125,6 @@ async begin(request: AuthorizationRequest): Promise<AuthorizationOutcome>
 ```
 
 Source: [`packages/credentials/authorization/src/index.ts`](../../packages/credentials/authorization/src/index.ts)
-
-<a id="ctxauthorizationcontroller--authorizationcontroller"></a>
-
-### `ctx.authorizationController` — `AuthorizationController`
-
-Generic transport for authorization; protocol and grant formats remain flow-owned.
-
-```ts cordis-catalog
-/**
- * Describe one registered flow without exposing its credential payload.
- * @param scope - credential owner's scope.
- * @param id - credential identity within that scope.
- * @returns method availability and redacted credential state, or null when no flow exists.
- */
-@Remote async describe(scope: string, id: string): Promise<AuthorizationView | null>
-
-/**
- * Obtain a credential through the caller's transient stream. Closing the
- * stream cancels the attempt and withdraws pending questions; answers never
- * address another caller's attempt. Provider errors expose only safe codes.
- * @param scope - credential owner's scope.
- * @param id - credential identity within that scope.
- * @param method - one method declared by the registered flow.
- * @param signal - connection and caller cancellation.
- * @returns progress, questions, and one terminal outcome; reads question answers on its uplink.
- */
-@Remote({ mode: 'stream' }) signIn(scope: string, id: string, method: string, signal: AbortSignal): RemoteStream<AuthorizationFrame, AuthorizationReply>
-
-/**
- * Remove only the credential owned by a registered flow, keeping API-key
- * references and host identity records. An in-flight login must finish first.
- * @param scope - credential owner's scope.
- * @param id - credential identity within that scope.
- * @returns after local credential removal commits; does not revoke the remote account grant.
- */
-@Remote async signOut(scope: string, id: string): Promise<void>
-```
-
-Types: [RemoteStream](typert.zh.md)
-
-Source: [`packages/api/settings-controller/src/authorization.ts`](../../packages/api/settings-controller/src/authorization.ts)
 
 <a id="ctxcredentials--credentialprovider-abstract-seam"></a>
 

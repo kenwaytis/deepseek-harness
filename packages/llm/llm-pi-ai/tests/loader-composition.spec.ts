@@ -143,12 +143,14 @@ describe('llm-pi-ai real dormant composition', () => {
     expect(server.headers[0]?.authorization).toBe('Bearer key-from-store')
   })
 
-  it('offers native ChatGPT sign-in alongside the API-key method', async () => {
+  it('offers OpenAI sign-in by API key only, while other subscription logins stay', async () => {
     const { ctx } = await loadComposition()
     const methods = (provider: string): string[] | undefined => ctx.authorization.list()
       .find(entry => entry.key === recordKeyFor(provider))?.methods.map(method => method.id)
 
-    expect(methods('openai')).toEqual(['oauth', 'api-key'])
+    // pi-ai's Sign in with ChatGPT needs an installation ID the harness does
+    // not supply, so the route offers only its key login.
+    expect(methods('openai')).toEqual(['api-key'])
     expect(methods('anthropic')).toEqual(['oauth', 'api-key'])
   })
 

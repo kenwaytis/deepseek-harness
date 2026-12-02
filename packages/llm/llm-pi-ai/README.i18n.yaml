@@ -21,14 +21,11 @@
   en: f3b761c7c7ecb82f
   zh: e10d999aa348ef86
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/configure-provider-routes:
-  en: 0fbeedb7296ba7f8
-  zh: 6462419bc8aab3d5
+  en: 5f2e3298066947a2
+  zh: 0166148523454073
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/sign-in-to-a-provider:
-  en: 3540aca5a758de65
-  zh: faf91e7252d00520
-/deepseek-ai-dsh-llm-pi-ai/use-this-package/chatgpt-subscription:
-  en: 2317a9080ceffb8b
-  zh: 423203f4fe33e98b
+  en: c36f66438638ae08
+  zh: 066a2fc4cb97c86f
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/resolve-the-model-catalog:
   en: 376f83206858b601
   zh: 38bb6993609c96a6
@@ -39,8 +36,8 @@
   en: 92f554e1718614ca
   zh: f17ed3ad3e5d28e2
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/discover-models-from-endpoints:
-  en: f03346eb306ecad1
-  zh: 6e70913aa37f676f
+  en: ac930f29006456cf
+  zh: 8d37c47f02761452
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/failures-and-recovery:
   en: 3c1edbc63de24a1a
   zh: 01592718c3a2c79f
@@ -96,8 +93,8 @@
   en: b6bd570c0159ba08
   zh: 7d2d91eea6a8d830
 /deepseek-ai-dsh-llm-pi-ai/known-limitations-and-deferred-work:
-  en: 8d8952fa555c45e0
-  zh: 33a863313e914e27
+  en: ca569aca42ffe0bc
+  zh: 2d5e30f0b422166b
 /deepseek-ai-dsh-llm-pi-ai/known-limitations-and-deferred-work/dev-note:
   en: 3678dd0f6642c2a5
   zh: 75cbdd064cc64282

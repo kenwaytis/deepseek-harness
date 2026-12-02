@@ -1,4 +1,0 @@
-- region "ChatGPT subscription":
-  - text: ChatGPT subscription
-  - paragraph: Use eligible GPT models with your ChatGPT plan. No API key is needed. Connecting switches the OpenAI provider to subscription usage.
-  - button "Continue with ChatGPT"

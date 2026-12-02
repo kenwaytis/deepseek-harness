@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/chatgpt-subscription-plugin/guide.md
+/:
+  en: 1e5ba3f6389fb3f7
+  zh: cd4117b852799c12
+/chatgpt-subscription-plugin-in-the-linux-fork:
+  en: 4c94054753dc5c1c
+  zh: 555166b36362b5a0
+/chatgpt-subscription-plugin-in-the-linux-fork/change:
+  en: 04eeab93fc69df2b
+  zh: 9efe2a0b85d4d642
+/chatgpt-subscription-plugin-in-the-linux-fork/migration:
+  en: 6a1cdad71823fa73
+  zh: 9f4ed63fce12b110
