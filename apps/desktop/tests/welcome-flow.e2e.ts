@@ -18,9 +18,8 @@ async function mockPlatform() {
   let init: Record<string, string> = {}
   let failExchange = false
   const server = createServer((req, res) => {
-    // This private account config replaces the bundle config and omits desktopPlatform on every OS.
     const expected = {
-      'x-client-bundle-id': '', 'x-client-platform': 'web',
+      'x-client-bundle-id': '', 'x-client-platform': process.platform === 'win32' ? 'desktop-win' : process.platform === 'darwin' ? 'desktop-mac' : 'web',
       'x-client-version': '1.2.3', 'x-client-locale': 'en_US',
       'x-client-timezone-offset': String(-new Date().getTimezoneOffset() * 60),
     }
@@ -82,13 +81,15 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
       const nodeBin = join(root, 'runtime/primary-runtime/dependencies/node/bin')
       mkdirSync(nodeBin, { recursive: true })
       cpSync(process.execPath, join(nodeBin, process.platform === 'win32' ? 'node.exe' : 'node'))
-      writeFileSync(join(paths.profile, 'cordis.patch.yml'), `- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n- id: deepseek-account\n  config:\n    platformOrigin: ${platform.origin}\n    harnessOrigin: ${platform.origin}\n    allowLoopbackHttp: true\n    requestHeaders:\n      Cookie: test_gate=synthetic\n`)
+      const desktopPlatform = process.platform === 'win32' || process.platform === 'darwin' ? process.platform : null
+      writeFileSync(join(paths.profile, 'cordis.patch.yml'), `- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n- id: deepseek-account\n  config:\n    desktopPlatform: ${desktopPlatform}\n    platformOrigin: ${platform.origin}\n    harnessOrigin: ${platform.origin}\n    allowLoopbackHttp: true\n    requestHeaders:\n      Cookie: test_gate=synthetic\n`)
       let backend: DesktopWelcomeBackend
       let hostOrigin = ''
       const restart = async (): Promise<void> => {
         await host?.stop()
-        host = new DesktopHostProcess(process.execPath, project, paths.profile, undefined,
-          process.env, undefined, join(root, 'runtime', 'primary-runtime'))
+        host = new DesktopHostProcess(process.execPath, project, paths.profile, {
+          primaryRuntime: join(root, 'runtime', 'primary-runtime'),
+        })
         const { url, authenticationCookie } = await host.start()
         hostOrigin = new URL(url).origin
         backend = connectDesktopWelcome(url, authenticationCookie)

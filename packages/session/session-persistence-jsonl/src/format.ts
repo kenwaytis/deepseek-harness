@@ -19,6 +19,7 @@ import type {
   SessionHeader,
   SessionId,
   SessionLogOffset as SessionLogOffsetType,
+  SessionOrigin,
 } from '@deepseek-ai/dsh-session'
 import { parseSessionFormatLogFilename, sessionFormatLogFilename, SessionFormatUnsupportedMigrationError } from '@deepseek-ai/dsh-session-format'
 import type { SessionFormatEvent } from '@deepseek-ai/dsh-session-format'
@@ -88,7 +89,7 @@ interface HeaderLine {
   cwd?: string
   parentSession?: SessionId
   isSeeded: boolean
-  origin?: 'subagent'
+  origin?: SessionOrigin
   delegationDepth: number
   agentPreset?: string
 }

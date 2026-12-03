@@ -18,15 +18,15 @@ function decodeHeader(value: unknown): SessionFormatHeader {
   assertReleasedV4Header(header)
   const logical = header as SessionFormatHeader
   const framed = releasedV2SessionFormatCodec.decodeHeader({ type: 'session', ...framingHeader(logical) })
-  return { ...framed, version: 4,
+  return { ...framed, version: 4, ...(logical.origin === 'side' ? { origin: logical.origin } : {}),
     ...(logical.cwd?.startsWith('dsh-') === true ? { cwd: logical.cwd } : {}) }
 }
 
-/** Legacy row framing does not interpret V4 execution-directory metadata. */
+/** The V2 codec admits neither execution URIs nor side-conversation origins. */
 function framingHeader(header: SessionFormatHeader): SessionFormatHeader {
-  if (header.cwd?.startsWith('dsh-') !== true) return { ...header, version: 2 }
-  const { cwd: _cwd, ...metadata } = header
-  return { ...metadata, version: 2 }
+  const { cwd, origin, ...metadata } = header
+  return { ...metadata, version: 2, ...(cwd !== undefined && !cwd.startsWith('dsh-') ? { cwd } : {}),
+    ...(origin === 'subagent' ? { origin } : {}) }
 }
 
 /**
@@ -54,7 +54,7 @@ export const releasedV4SessionFormatCodec = Object.freeze({
   encodeHeader(header, inheritedEventCount) {
     assertReleasedV4Header(header)
     return { ...releasedV2SessionFormatCodec.encodeHeader(framingHeader(header), inheritedEventCount), version: 4,
-      ...(header.cwd === undefined ? {} : { cwd: header.cwd }) }
+      ...(header.origin === 'side' ? { origin: header.origin } : {}), ...(header.cwd === undefined ? {} : { cwd: header.cwd }) }
   },
   encodeEvent(event: SessionFormatEvent) {
     if (event.type === 'developer/message' && event['ignorable'] === true) {
