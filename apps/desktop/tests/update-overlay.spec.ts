@@ -9,9 +9,9 @@ function fixture() {
   let destroyed = false
   const parent = Object.assign(new EventEmitter(), {
     getContentBounds: () => ({ x: 50, y: 40, width: 900, height: 650 }), isDestroyed: () => destroyed,
-    isFocused: vi.fn(() => false), focus: vi.fn(), show: vi.fn(),
+    isFullScreen: vi.fn(() => false), isFocused: vi.fn(() => false), focus: vi.fn(), show: vi.fn(),
     contentView: { addChildView: vi.fn(), removeChildView: vi.fn() },
-    webContents: Object.assign(new EventEmitter(), { focus: vi.fn() }),
+    webContents: Object.assign(new EventEmitter(), { focus: vi.fn(), getURL: () => 'dsh-app://app/' }),
     destroy() { destroyed = true; parent.emit('closed') },
   })
   const views: ReturnType<typeof view>[] = []
@@ -42,9 +42,9 @@ it('never shows or activates its native owner on visibility or background loadin
   overlay.destroy()
 })
 
-it.each(['darwin', 'win32'] as const)('fits inside the owner with native caption clearance on %s', (platform) => {
+it.each([['darwin', 0], ['win32', 40], ['linux', 34]] as const)('fits inside the owner with native caption clearance on %s', (platform, top) => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue(platform)
-  const f = fixture(); const overlay = f.create(); const top = platform === 'win32' ? 40 : 0
+  const f = fixture(); const overlay = f.create()
   expect(f.views[0]!.setBounds).toHaveBeenCalledWith({ x: 0, y: top, width: 900, height: 650 - top })
   f.parent.emit('resize'); expect(f.views[0]!.setBounds).toHaveBeenCalledTimes(2)
   overlay.destroy()

@@ -2,7 +2,7 @@
 import { ipcRenderer } from 'electron'
 import { MANDATORY_IPC } from './mandatory-update-ipc.ts'
 import type { MandatoryUpdateView } from './mandatory-update-window.ts'
-import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
+import { WINDOWS_TITLEBAR_HEIGHT } from './caption-layout.ts'
 
 /** Keep update actions on a private channel to the shell frame; the shared product DOM is not a tamper-proof display. */
 export function installMandatoryUpdateOverlay(): void {

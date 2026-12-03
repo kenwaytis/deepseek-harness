@@ -1,13 +1,16 @@
-import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
-/** Synchronizes Windows context menus and caption colors with the application document. */
+import { WINDOWS_TITLEBAR_HEIGHT } from './caption-layout.ts'
+import { installLinuxCaption } from './linux-caption.ts'
+/** Synchronizes the desktop caption with the application document. */
 import { ipcRenderer } from 'electron'
 import { DESKTOP_IPC } from './ipc.ts'
 import { installWindowsMenu } from './preload-menu.ts'
 
-/** Install the Windows-only titlebar marker and observe application language and palette changes. */
-export function syncWindowsAppearance(): void {
-  if (process.platform !== 'win32') return
+/** Install the platform caption and forward its resolved palette to the native window controls. */
+export function syncCaptionAppearance(): void {
+  const windows = process.platform === 'win32'
+  if (!windows && process.platform !== 'linux') return
   const mark = (): void => {
+    if (!windows) return
     const root = document.documentElement
     root.dataset.windowsTitlebar = ''
     root.style.setProperty('--dsh-windows-titlebar-height', `${WINDOWS_TITLEBAR_HEIGHT}px`)
@@ -17,7 +20,7 @@ export function syncWindowsAppearance(): void {
   const install = (): void => {
     mark()
     const root = document.documentElement
-    const menu = installWindowsMenu()
+    const caption = windows ? installWindowsMenu() : installLinuxCaption()
     const probe = document.createElement('span')
     probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;background-color:var(--dsw-specific-sidebar-fill);color:var(--dsw-alias-label-primary)'
     document.body.append(probe)
@@ -34,6 +37,7 @@ export function syncWindowsAppearance(): void {
     }
     let previous = ''
     const send = (): void => {
+      caption.update()
       const style = getComputedStyle(probe)
       const color = nativeColor(style.backgroundColor)
       const symbolColor = nativeColor(style.color)
@@ -41,8 +45,7 @@ export function syncWindowsAppearance(): void {
       const current = JSON.stringify(values)
       if (current === previous) return
       previous = current
-      menu.update()
-      ipcRenderer.send(DESKTOP_IPC.windowsAppearance, ...values)
+      ipcRenderer.send(DESKTOP_IPC.captionAppearance, ...values)
     }
     const observer = new MutationObserver(send)
     observer.observe(root, { attributes: true, attributeFilter: ['lang'] })
@@ -51,7 +54,7 @@ export function syncWindowsAppearance(): void {
     document.head.addEventListener('load', send, true)
     window.addEventListener('pagehide', () => {
       observer.disconnect()
-      menu.dispose()
+      caption.dispose()
       probe.remove()
       document.head.removeEventListener('load', send, true)
     }, { once: true })

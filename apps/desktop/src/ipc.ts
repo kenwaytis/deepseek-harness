@@ -42,7 +42,7 @@ export const DESKTOP_IPC = {
   updatesPresentation: 'dsh-desktop:updates-presentation',
   nativeThemeSet: 'dsh-desktop:native-theme-set',
   windowFullscreen: 'dsh-desktop:window-fullscreen',
-  windowsAppearance: 'dsh-desktop:windows-appearance',
+  captionAppearance: 'dsh-desktop:caption-appearance',
   windowsMenu: 'dsh-desktop:windows-menu',
 } as const
 
